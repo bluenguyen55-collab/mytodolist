@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow Aesthetic - Web Todolist & Lịch Trình Đa Năng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f0f7ff;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-solid: #ffffff;
+      --bg-sidebar: rgba(255, 255, 255, 0.78);
+      --primary: #5b9bd5;
+      --primary-hover: #3b7ec2;
+      --primary-soft: rgba(91, 155, 213, 0.14);
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --border: rgba(203, 224, 248, 0.85);
+      --shadow: 0 10px 30px rgba(71, 128, 189, 0.08);
+      --shadow-hover: 0 14px 34px rgba(71, 128, 189, 0.15);
+      --radius: 22px;
+
+      /* Màu Không Gian Làm Việc */
+      --ws-personal: #64748b;
+      --ws-personal-bg: #f1f5f9;
+      --ws-personal-border: #cbd5e1;
+
+      --ws-work: #8d5b4c;
+      --ws-work-bg: #f7efe9;
+      --ws-work-border: #dcc5b8;
+
+      --ws-study: #0284c7;
+      --ws-study-bg: #e0f2fe;
+      --ws-study-border: #bae6fd;
+
+      --ws-team: #16a34a;
+      --ws-team-bg: #dcfce7;
+      --ws-team-border: #bbf7d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.7) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(191, 219, 254, 0.55) 0%, transparent 45%),
+        linear-gradient(135deg, #e0f2fe 0%, #f4f9ff 50%, #e4e9ff 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.38); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+    /* Sidebar */
+    .sidebar {
+      width: 288px;
+      background: var(--bg-sidebar);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      flex-shrink: 0;
+      box-shadow: 4px 0 24px rgba(15, 23, 42, 0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--primary-hover);
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(91, 155, 213, 0.32);
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      padding-left: 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.75);
+      transform: translateX(3px);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(91, 155, 213, 0.32);
+    }
+
+    /* Chấm màu nhận diện từng Không gian làm việc trên Sidebar */
+    .ws-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .ws-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .ws-dot.personal { background: var(--ws-personal); box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.2); }
+    .ws-dot.work { background: var(--ws-work); box-shadow: 0 0 0 3px rgba(141, 91, 76, 0.2); }
+    .ws-dot.study { background: var(--ws-study); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2); }
+    .ws-dot.team { background: var(--ws-team); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+
+    .nav-item[data-workspace="🌸 Cá nhân"].active {
+      background: linear-gradient(135deg, #64748b, #475569);
+      box-shadow: 0 6px 18px rgba(100, 116, 139, 0.35);
+    }
+    .nav-item[data-workspace="💼 Công việc"].active {
+      background: linear-gradient(135deg, #9c6654, #7c4d3e);
+      box-shadow: 0 6px 18px rgba(141, 91, 76, 0.35);
+    }
+    .nav-item[data-workspace="📚 Học tập"].active {
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+    }
+    .nav-item[data-workspace="🚀 Team Dự Án"].active {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+
+    .badge {
+      background: rgba(15, 23, 42, 0.06);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .nav-item.active .badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* Pomodoro Box */
+    .pomodoro-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(224, 242, 254, 0.85));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+      margin-top: auto;
+      box-shadow: 0 8px 22px rgba(91, 155, 213, 0.1);
+    }
+
+    .pomodoro-card h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary-hover);
+      margin-bottom: 4px;
+    }
+
+    .timer-display {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin: 4px 0 6px;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pomo-stats {
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .pomo-btns {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons - Bo tròn mềm mại & hiện đại */
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: white;
+      box-shadow: 0 5px 15px rgba(91, 155, 213, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(91, 155, 213, 0.38);
+      filter: brightness(1.04);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .btn-secondary:hover {
+      background: #ffffff;
+      border-color: var(--primary);
+      color: var(--primary-hover);
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 14px rgba(91, 155, 213, 0.14);
+    }
+
+    .btn-sm {
+      padding: 6px 13px;
+      font-size: 12px;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 28px 36px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-dark);
+    }
+
+    .header-title p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .data-controls {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Banner hướng dẫn khi bị denied */
+    .denied-banner {
+      background: rgba(254, 242, 242, 0.95);
+      border: 1px solid #fecaca;
+      border-left: 5px solid #ef4444;
+      color: #991b1b;
+      padding: 16px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      line-height: 1.55;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.08);
+    }
+
+    .denied-banner ul {
+      margin-top: 6px;
+      padding-left: 18px;
+    }
+
+    /* Settings Popover / Card */
+    .settings-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    /* Toolbar & Segmented Tabs */
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 5px;
+      border-radius: 999px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-dark);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card-solid);
+      color: var(--primary-hover);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .progress-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 230px;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 10px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Quick Add Form */
+    .add-task-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .input-main-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input-main-row input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 11px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 14px;
+      background: var(--bg-card-solid);
+      color: var(--text-dark);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-main-row input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .input-meta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, input[type="date"], input[type="time"] {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--bg-card-solid);
+      color: var(--text-dark);
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    select:hover, input[type="date"]:hover, input[type="time"]:hover {
+      border-color: var(--primary);
+    }
+
+    .smart-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-left: 6px;
+    }
+
+    /* Kanban Board */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .kanban-col {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    /* ========================================================
+       TASK CARD & MÀU SẮC THEO KHÔNG GIAN LÀM VIỆC
+       - Cá nhân: Xám (#64748b)
+       - Công việc: Nâu (#8d5b4c)
+       - Học tập: Xanh biển (#0284c7)
+       - Team Dự Án: Xanh lá (#16a34a)
+    ======================================================== */
+    .task-card {
+      background: var(--bg-card-solid);
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      border-left: 5px solid var(--ws-personal);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .task-card:hover {
+      transform: translateY(-2.5px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Màu theo Không gian làm việc */
+    .task-card.ws-personal {
+      border-left-color: var(--ws-personal);
+      background: linear-gradient(135deg, #ffffff 70%, #f1f5f9 100%);
+    }
+    .task-card.ws-work {
+      border-left-color: var(--ws-work);
+      background: linear-gradient(135deg, #ffffff 70%, #f8efe9 100%);
+    }
+    .task-card.ws-study {
+      border-left-color: var(--ws-study);
+      background: linear-gradient(135deg, #ffffff 70%, #e0f2fe 100%);
+    }
+    .task-card.ws-team {
+      border-left-color: var(--ws-team);
+      background: linear-gradient(135deg, #ffffff 70%, #dcfce7 100%);
+    }
+
+    /* Pill Không gian làm việc tương ứng màu */
+    .ws-pill.ws-personal { background: var(--ws-personal-bg); color: #334155; border: 1px solid var(--ws-personal-border); }
+    .ws-pill.ws-work { background: var(--ws-work-bg); color: #6f4235; border: 1px solid var(--ws-work-border); }
+    .ws-pill.ws-study { background: var(--ws-study-bg); color: #0369a1; border: 1px solid var(--ws-study-border); }
+    .ws-pill.ws-team { background: var(--ws-team-bg); color: #15803d; border: 1px solid var(--ws-team-border); }
+
+    .task-card.completed { opacity: 0.62; }
+    .task-card.completed .task-title { text-decoration: line-through; }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .task-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .tag-pill {
+      background: rgba(91, 155, 213, 0.12);
+      color: var(--primary-hover);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .task-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 12px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .action-btns button {
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-dark);
+    }
+
+    .action-btns button:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ========================================================
+       CHẾ ĐỘ XEM LỊCH TRÌNH ĐA DẠNG (AGENDA / TUẦN / THÁNG / TIMELINE)
+    ======================================================== */
+    .schedule-wrapper {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .schedule-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .schedule-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .schedule-range-title {
+      font-size: 16px;
+      font-weight: 800;
+      min-width: 190px;
+      text-align: center;
+    }
+
+    .workspace-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* 1. Agenda View */
+    .agenda-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .agenda-date-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-hover);
+      padding: 6px 14px;
+      background: var(--primary-soft);
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .agenda-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 18px;
+      border-radius: 16px;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--ws-personal);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+      flex-wrap: wrap;
+    }
+
+    .agenda-item.ws-personal { border-left-color: var(--ws-personal); }
+    .agenda-item.ws-work { border-left-color: var(--ws-work); }
+    .agenda-item.ws-study { border-left-color: var(--ws-study); }
+    .agenda-item.ws-team { border-left-color: var(--ws-team); }
+
+    .agenda-time {
+      font-weight: 700;
+      font-size: 13px;
+      min-width: 72px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 2. Weekly Calendar View */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(135px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+    }
+
+    .week-day-col {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 10px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .week-day-col.is-today {
+      border: 2px solid var(--primary);
+      background: rgba(91, 155, 213, 0.07);
+    }
+
+    .week-day-head {
+      text-align: center;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .week-day-head .day-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .week-day-head .day-num {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .mini-event-card {
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 600;
+      border-left: 4px solid var(--ws-personal);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .mini-event-card:hover { transform: scale(1.02); }
+    .mini-event-card.ws-personal { background: var(--ws-personal-bg); color: #334155; border-left-color: var(--ws-personal); }
+    .mini-event-card.ws-work { background: var(--ws-work-bg); color: #5c372c; border-left-color: var(--ws-work); }
+    .mini-event-card.ws-study { background: var(--ws-study-bg); color: #075985; border-left-color: var(--ws-study); }
+    .mini-event-card.ws-team { background: var(--ws-team-bg); color: #166534; border-left-color: var(--ws-team); }
+    .mini-event-card.completed { opacity: 0.55; text-decoration: line-through; }
+
+    /* 3. Monthly Calendar Grid */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(110px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .month-weekday {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px;
+    }
+
+    .month-cell {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      min-height: 112px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .month-cell.other-month {
+      opacity: 0.42;
+    }
+
+    .month-cell.is-today {
+      border: 2px solid var(--primary);
+      background: rgba(91, 155, 213, 0.08);
+    }
+
+    .month-date-num {
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .month-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-left: 3px solid transparent;
+    }
+
+    .month-pill.ws-personal { background: var(--ws-personal-bg); color: #334155; border-left-color: var(--ws-personal); }
+    .month-pill.ws-work { background: var(--ws-work-bg); color: #5c372c; border-left-color: var(--ws-work); }
+    .month-pill.ws-study { background: var(--ws-study-bg); color: #075985; border-left-color: var(--ws-study); }
+    .month-pill.ws-team { background: var(--ws-team-bg); color: #166534; border-left-color: var(--ws-team); }
+
+    /* 4. Daily Timeline View */
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .timeline-slot {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 14px;
+      align-items: stretch;
+      min-height: 46px;
+    }
+
+    .timeline-hour {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: right;
+      padding-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-track {
+      border-top: 1px dashed var(--border);
+      padding: 6px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Habit Tracker */
+    .habit-section {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .habit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .habit-input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .habit-input-group input {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast notification */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: rgba(30, 41, 59, 0.94);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Drag & Drop */
+    .task-card[draggable="true"] { cursor: grab; }
+    .task-card.dragging { opacity: 0.42; transform: scale(0.98); }
+    .kanban-col.drag-over { outline: 2px dashed var(--primary); outline-offset: 3px; background: rgba(91, 155, 213, 0.1); }
+    .drag-hint { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    /* ========================================================
+       AESTHETIC THEMES + DARK MODE
+    ======================================================== */
+    body[data-theme="blue"] {
+      --bg-main: #f0f7ff; --bg-card: rgba(255,255,255,0.88); --bg-card-solid: #ffffff; --bg-sidebar: rgba(255,255,255,0.78);
+      --primary: #5b9bd5; --primary-hover: #3b7ec2; --text-dark: #1e293b; --text-muted: #64748b; --border: rgba(203,224,248,0.85);
+      background: linear-gradient(135deg, #e0f2fe 0%, #f4f9ff 50%, #e4e9ff 100%);
+    }
+    body[data-theme="matcha"] {
+      --bg-main: #f1f8f0; --bg-card: rgba(255,255,255,0.88); --bg-card-solid: #ffffff; --bg-sidebar: rgba(244,251,242,0.84);
+      --primary: #6ea381; --primary-hover: #4d7c5f; --text-dark: #283f31; --text-muted: #647a6b; --border: #d5e8d2;
+      background: linear-gradient(135deg, #eaf6e6 0%, #f7fbf3 55%, #e1efe0 100%);
+    }
+    body[data-theme="sakura"] {
+      --bg-main: #fff3f6; --bg-card: rgba(255,255,255,0.88); --bg-card-solid: #ffffff; --bg-sidebar: rgba(255,244,248,0.84);
+      --primary: #de87a6; --primary-hover: #c26487; --text-dark: #4f3341; --text-muted: #8a6c7b; --border: #f5d3e0;
+      background: linear-gradient(135deg, #ffeef3 0%, #fff8fa 55%, #f6e7f3 100%);
+    }
+    body[data-theme="lavender"] {
+      --bg-main: #f5f1ff; --bg-card: rgba(255,255,255,0.88); --bg-card-solid: #ffffff; --bg-sidebar: rgba(248,244,255,0.84);
+      --primary: #937ad4; --primary-hover: #755bb8; --text-dark: #3a3057; --text-muted: #736a8d; --border: #dfd6fa;
+      background: linear-gradient(135deg, #eee8ff 0%, #faf8ff 55%, #ebe7ff 100%);
+    }
+    body[data-theme="midnight"] {
+      --bg-main: #0f172a; --bg-card: rgba(30, 41, 59, 0.88); --bg-card-solid: #1e293b; --bg-sidebar: rgba(22, 32, 50, 0.9);
+      --primary: #60a5fa; --primary-hover: #93c5fd; --text-dark: #f1f5f9; --text-muted: #94a3b8; --border: #334155;
+      background: linear-gradient(135deg, #090e1a 0%, #111c30 55%, #17233a 100%);
+    }
+    body[data-theme="warmdark"] {
+      --bg-main: #211d1b; --bg-card: rgba(48, 41, 37, 0.9); --bg-card-solid: #302925; --bg-sidebar: rgba(38, 32, 28, 0.92);
+      --primary: #d6a477; --primary-hover: #e6ba91; --text-dark: #f5ebe1; --text-muted: #c2ad9c; --border: #514238;
+      background: linear-gradient(135deg, #1b1614 0%, #2b2420 55%, #382d27 100%);
+    }
+
+    body[data-theme="midnight"] .task-card,
+    body[data-theme="warmdark"] .task-card,
+    body[data-theme="midnight"] .agenda-item,
+    body[data-theme="warmdark"] .agenda-item {
+      background: var(--bg-card-solid);
+      border-color: var(--border);
+    }
+
+    body[data-theme="midnight"] .week-day-col,
+    body[data-theme="warmdark"] .week-day-col,
+    body[data-theme="midnight"] .month-cell,
+    body[data-theme="warmdark"] .month-cell,
+    body[data-theme="midnight"] .kanban-col,
+    body[data-theme="warmdark"] .kanban-col {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    body[data-theme="midnight"] .pomodoro-card,
+    body[data-theme="warmdark"] .pomodoro-card {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    body[data-theme="midnight"] .btn-secondary,
+    body[data-theme="warmdark"] .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-dark);
+    }
+
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">✨</div>
+      <span>TaskFlow</span>
+    </div>
+
+    <div>
+      <div class="nav-section-title">Tổng Quan</div>
+      <ul class="nav-list" id="filterNav">
+        <li class="nav-item active" data-filter="all">
+          <span>📋 Tất cả công việc</span>
+          <span class="badge" id="countAll">0</span>
+        </li>
+        <li class="nav-item" data-filter="today">
+          <span>☀️ Hôm nay</span>
+          <span class="badge" id="countToday">0</span>
+        </li>
+        <li class="nav-item" data-filter="high">
+          <span>🔥 Ưu tiên cao</span>
+          <span class="badge" id="countHigh">0</span>
+        </li>
+        <li class="nav-item" data-filter="completed">
+          <span>🎉 Đã hoàn thành</span>
+          <span class="badge" id="countCompleted">0</span>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="nav-section-title">Không Gian Làm Việc</div>
+      <ul class="nav-list" id="workspaceNav">
+        <li class="nav-item" data-workspace="🌸 Cá nhân">
+          <span class="ws-label"><i class="ws-dot personal"></i> 🌸 Cá nhân</span>
+          <span class="badge" id="countWsPersonal">0</span>
+        </li>
+        <li class="nav-item" data-workspace="💼 Công việc">
+          <span class="ws-label"><i class="ws-dot work"></i> 💼 Công việc</span>
+          <span class="badge" id="countWsWork">0</span>
+        </li>
+        <li class="nav-item" data-workspace="📚 Học tập">
+          <span class="ws-label"><i class="ws-dot study"></i> 📚 Học tập</span>
+          <span class="badge" id="countWsStudy">0</span>
+        </li>
+        <li class="nav-item" data-workspace="🚀 Team Dự Án">
+          <span class="ws-label"><i class="ws-dot team"></i> 🚀 Team Dự Án</span>
+          <span class="badge" id="countWsTeam">0</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- POMODORO -->
+    <div class="pomodoro-card">
+      <h4>⏱ Focus Pomodoro</h4>
+      <div class="timer-display" id="pomoDisplay">25:00</div>
+      <div class="pomo-stats" id="pomoStats">🍅 Hôm nay: 0 phiên · 0 phút</div>
+      <div class="pomo-btns">
+        <button class="btn-primary btn-sm" id="pomoStartBtn" onclick="togglePomodoro()">▶ Bắt đầu</button>
+        <button class="btn-secondary btn-sm" onclick="resetPomodoro()">↻ Đặt lại</button>
+        <button class="btn-secondary btn-sm" onclick="finishPomodoroEarly()" title="Kết thúc phiên học ngay">✓ Xong</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="header-top">
+      <div class="header-title">
+        <h1 id="pageHeading">📋 Tất cả công việc</h1>
+        <p>Sắp xếp lịch trình thông minh & trọn vẹn cảm hứng mỗi ngày ✨</p>
+      </div>
+
+      <!-- CỤM NÚT XUẤT / NHẬP JSON, THÔNG BÁO & GIAO DIỆN -->
+      <div class="data-controls">
+        <button class="btn-secondary btn-sm" onclick="exportDataToJSON()">⬇ Xuất JSON</button>
+        <button class="btn-secondary btn-sm" onclick="document.getElementById('importJsonInput').click()">⬆ Nhập JSON</button>
+        <input type="file" id="importJsonInput" accept=".json" style="display: none;" onchange="importDataFromJSON(event)" />
+        <button class="btn-secondary btn-sm" id="enableNotifBtn" onclick="requestNotificationPermission()">🔔 Bật thông báo</button>
+        <select id="themeSelect" aria-label="Chọn giao diện" onchange="applyTheme(this.value)">
+          <option value="blue">☁️ Blue Sky</option>
+          <option value="matcha">🍵 Matcha Mint</option>
+          <option value="sakura">🌸 Sakura Pink</option>
+          <option value="lavender">💜 Lavender</option>
+          <option value="midnight">🌙 Midnight Blue</option>
+          <option value="warmdark">🕯️ Warm Dark</option>
+        </select>
+        <button class="btn-secondary btn-sm" onclick="toggleSettingsPanel()">⚙️ Cài đặt</button>
+      </div>
+    </div>
+
+    <!-- HƯỚNG DẪN KHI QUYỀN THÔNG BÁO BỊ TỪ CHỐI -->
+    <div id="deniedInstructionBanner" class="denied-banner hidden">
+      <div>
+        <strong>⚠️ Quyền thông báo Desktop đang bị chặn (Denied)</strong>
+        <p style="margin-top: 4px;">Để nhận thông báo pop-up khi hết giờ Pomodoro hoặc đến lịch nhắc việc, bạn vui lòng bật lại quyền:</p>
+        <ul>
+          <li><b>Chrome / Edge / Arc / Brave:</b> Nhấn vào biểu tượng <b>ổ khóa / cài đặt trang web</b> bên trái thanh URL → Bật <b>Thông báo (Notifications)</b> sang <b>Cho phép (Allow)</b>.</li>
+          <li><b>Safari (macOS):</b> Vào <b>Safari → Cài đặt → Trang web → Thông báo</b> → chọn <b>Cho phép</b>.</li>
+        </ul>
+      </div>
+      <button class="btn-secondary btn-sm" onclick="document.getElementById('deniedInstructionBanner').classList.add('hidden')">Đóng</button>
+    </div>
+
+    <!-- CÀI ĐẶT THÔNG BÁO & ÂM THANH -->
+    <section id="settingsPanel" class="settings-panel hidden">
+      <div class="settings-header">
+        <h3 style="font-size: 15.5px;">⚙️ Cài đặt Thông báo & Âm thanh</h3>
+        <button class="btn-secondary btn-sm" onclick="toggleSettingsPanel()">✕ Đóng</button>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <strong>Trạng thái thông báo Desktop:</strong>
+          <span id="notifStatusBadge" style="margin-left: 6px; font-weight: 600;">Đang kiểm tra...</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-primary btn-sm" onclick="requestNotificationPermission()">🔔 Xin quyền thông báo</button>
+          <button class="btn-secondary btn-sm" onclick="testDesktopNotification()">🧪 Test thông báo</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+          <input type="checkbox" id="soundToggleCheckbox" checked onchange="toggleSoundSetting(this.checked)" />
+          <span>🔊 Phát âm thanh chuông nhẹ khi thông báo xuất hiện</span>
+        </label>
+        <button class="btn-secondary btn-sm" onclick="playGentleChime()">🎵 Nghe thử âm thanh</button>
+      </div>
+    </section>
+
+    <!-- TOOLBAR CHUYỂN CHẾ ĐỘ XEM LỊCH TRÌNH -->
+    <div class="toolbar-row">
+      <div class="view-tabs">
+        <button class="tab-btn active" onclick="switchView('kanban', this)">🗂 Kanban</button>
+        <button class="tab-btn" onclick="switchView('list', this)">📝 Danh sách</button>
+        <button class="tab-btn" onclick="switchView('agenda', this)">🗓 Lịch trình</button>
+        <button class="tab-btn" onclick="switchView('week', this)">📆 Lịch Tuần</button>
+        <button class="tab-btn" onclick="switchView('month', this)">📅 Lịch Tháng</button>
+        <button class="tab-btn" onclick="switchView('timeline', this)">⏰ Timeline Ngày</button>
+        <button class="tab-btn" onclick="switchView('habits', this)">🌱 Thói quen</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <select id="sortSelect" onchange="renderAll()">
+          <option value="newest">Sắp xếp: Mới nhất</option>
+          <option value="priority">Sắp xếp: Mức ưu tiên</option>
+          <option value="deadline">Sắp xếp: Hạn chót</option>
+        </select>
+
+        <div class="progress-wrapper">
+          <span style="font-size: 13px; font-weight: 700;">🎯 Tiến độ:</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+          </div>
+          <span style="font-size: 13px; font-weight: 800;" id="progressText">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD TASK FORM -->
+    <section class="add-task-card" id="taskInputSection">
+      <div class="input-main-row">
+        <input type="text" id="taskTitleInput" placeholder="Nhập tên công việc... (VD: Họp team hôm nay 14:30 !cao #duan @Lan)" onkeydown="if(event.key==='Enter') addTask()" />
+        <button class="btn-primary" onclick="addTask()">✨ + Thêm việc</button>
+      </div>
+
+      <div class="input-meta-row">
+        <select id="taskWorkspace">
+          <option value="🌸 Cá nhân">⚪ 🌸 Cá nhân (Xám)</option>
+          <option value="💼 Công việc">🟤 💼 Công việc (Nâu)</option>
+          <option value="📚 Học tập">🔵 📚 Học tập (Xanh biển)</option>
+          <option value="🚀 Team Dự Án">🟢 🚀 Team Dự Án (Xanh lá)</option>
+        </select>
+
+        <select id="taskPriority">
+          <option value="low">🟢 Ưu tiên thấp</option>
+          <option value="medium" selected>🟡 Ưu tiên vừa</option>
+          <option value="high">🔴 Ưu tiên cao</option>
+        </select>
+
+        <select id="taskRepeat">
+          <option value="none">Không lặp lại</option>
+          <option value="daily">🔁 Lặp hằng ngày</option>
+          <option value="weekly">🔁 Lặp hằng tuần</option>
+        </select>
+
+        <input type="date" id="taskDueDate" title="Ngày hạn chót" onchange="autoAskNotificationOnSchedule()" />
+        <input type="time" id="taskDueTime" title="Giờ nhắc nhở" onchange="autoAskNotificationOnSchedule()" />
+      </div>
+      <div class="smart-hint">✨ Nhập nhanh thông minh: gõ <b>hôm nay</b>, <b>ngày mai</b>, <b>!cao</b>, <b>#tag</b>, <b>@Tên</b> hoặc giờ <b>HH:MM</b> để tự động lên lịch.</div>
+    </section>
+
+    <!-- 1. KANBAN VIEW -->
+    <section id="kanbanView" class="kanban-grid">
+      <div class="kanban-col">
+        <div class="col-header">
+          <span>📌 Cần làm <small class="drag-hint">· kéo thả</small></span>
+          <span class="badge" id="todoColCount">0</span>
+        </div>
+        <div id="todoList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="col-header">
+          <span>⏳ Đang thực hiện <small class="drag-hint">· kéo thả</small></span>
+          <span class="badge" id="doingColCount">0</span>
+        </div>
+        <div id="doingList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div class="kanban-col">
+        <div class="col-header">
+          <span>✅ Hoàn thành <small class="drag-hint">· kéo thả</small></span>
+          <span class="badge" id="doneColCount">0</span>
+        </div>
+        <div id="doneList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 2. LIST VIEW -->
+    <section id="listView" class="hidden" style="display:flex; flex-direction:column; gap:10px;"></section>
+
+    <!-- 3. SCHEDULE VIEWS (AGENDA / LỊCH TUẦN / LỊCH THÁNG / TIMELINE NGÀY) -->
+    <section id="scheduleView" class="schedule-wrapper hidden">
+      <div class="schedule-header">
+        <div class="schedule-nav">
+          <button class="btn-secondary btn-sm" onclick="shiftScheduleDate(-1)">◀ Trước</button>
+          <button class="btn-secondary btn-sm" onclick="resetScheduleDate()">Hôm nay</button>
+          <button class="btn-secondary btn-sm" onclick="shiftScheduleDate(1)">Sau ▶</button>
+          <div class="schedule-range-title" id="scheduleRangeTitle">Lịch trình</div>
+        </div>
+
+        <div class="workspace-legend">
+          <span class="legend-chip ws-pill ws-personal"><i class="ws-dot personal"></i> Cá nhân</span>
+          <span class="legend-chip ws-pill ws-work"><i class="ws-dot work"></i> Công việc</span>
+          <span class="legend-chip ws-pill ws-study"><i class="ws-dot study"></i> Học tập</span>
+          <span class="legend-chip ws-pill ws-team"><i class="ws-dot team"></i> Team Dự Án</span>
+        </div>
+      </div>
+
+      <div id="scheduleBody"></div>
+    </section>
+
+    <!-- 4. HABIT TRACKER VIEW -->
+    <section id="habitView" class="habit-section">
+      <div class="habit-header">
+        <h3>🌱 Theo Dõi Thói Quen Hằng Tuần</h3>
+        <div class="habit-input-group">
+          <input type="text" id="habitNameInput" placeholder="Tên thói quen mới..." onkeydown="if(event.key==='Enter') addHabit()" />
+          <button class="btn-primary btn-sm" onclick="addHabit()">+ Thêm</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Thói quen</th>
+              <th>T2</th>
+              <th>T3</th>
+              <th>T4</th>
+              <th>T5</th>
+              <th>T6</th>
+              <th>T7</th>
+              <th>CN</th>
+              <th>Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="habitTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ==========================================
+    // KHỞI TẠO DỮ LIỆU & TRẠNG THÁI
+    // ==========================================
+    let tasks = JSON.parse(localStorage.getItem('taskflow_tasks')) || [];
+    let habits = JSON.parse(localStorage.getItem('taskflow_habits')) || [
+      { id: 1, name: 'Uống đủ 2 lít nước 💧', days: [true, true, false, false, false, false, false] },
+      { id: 2, name: 'Đọc sách 20 phút 📖', days: [true, false, true, false, false, false, false] }
+    ];
+    let soundEnabled = JSON.parse(localStorage.getItem('taskflow_sound')) ?? true;
+    let pomoStats = JSON.parse(localStorage.getItem('taskflow_pomo_stats')) || {};
+
+    let currentFilter = 'all';
+    let currentWorkspace = null;
+    let currentView = 'kanban';
+    let scheduleAnchorDate = new Date();
+
+    function saveData() {
+      localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
+      localStorage.setItem('taskflow_habits', JSON.stringify(habits));
+      localStorage.setItem('taskflow_pomo_stats', JSON.stringify(pomoStats));
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3800);
+    }
+
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Ánh xạ Không gian làm việc -> Class màu tương ứng
+    function getWorkspaceClass(workspace) {
+      if (!workspace) return 'ws-personal';
+      if (workspace.includes('Cá nhân')) return 'ws-personal';
+      if (workspace.includes('Công việc')) return 'ws-work';
+      if (workspace.includes('Học tập')) return 'ws-study';
+      if (workspace.includes('Team')) return 'ws-team';
+      return 'ws-personal';
+    }
+
+    // ==========================================
+    // ÂM THANH NHẸ (WEB AUDIO API)
+    // ==========================================
+    function playGentleChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.65);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.7);
+        });
+      } catch (e) {
+        console.warn('Không thể phát âm thanh:', e);
+      }
+    }
+
+    function toggleSoundSetting(checked) {
+      soundEnabled = checked;
+      localStorage.setItem('taskflow_sound', JSON.stringify(soundEnabled));
+      if (soundEnabled) playGentleChime();
+    }
+
+    // ==========================================
+    // XUẤT & NHẬP DỮ LIỆU JSON
+    // ==========================================
+    function exportDataToJSON() {
+      const payload = {
+        appName: 'TaskFlow Aesthetic',
+        version: '2.0',
+        exportedAt: new Date().toISOString(),
+        tasks,
+        habits,
+        pomoStats
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `TaskFlow_Backup_${formatDateISO(new Date())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('⬇ Đã xuất file dữ liệu JSON thành công!');
+    }
+
+    function importDataFromJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.tasks)) {
+            tasks = parsed.tasks;
+            if (Array.isArray(parsed.habits)) habits = parsed.habits;
+            if (parsed.pomoStats && typeof parsed.pomoStats === 'object') pomoStats = parsed.pomoStats;
+            saveData();
+            renderAll();
+            renderHabits();
+            renderPomodoroStats();
+            showToast('✅ Đã nhập dữ liệu từ file JSON thành công!');
+          } else {
+            alert('❌ File JSON không đúng cấu trúc dữ liệu của TaskFlow!');
+          }
+        } catch (err) {
+          alert('❌ Không thể đọc file JSON. Vui lòng kiểm tra lại định dạng!');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==========================================
+    // THÔNG BÁO DESKTOP
+    // ==========================================
+    function toggleSettingsPanel() {
+      const panel = document.getElementById('settingsPanel');
+      panel.classList.toggle('hidden');
+      updateNotificationUI();
+    }
+
+    function updateNotificationUI() {
+      const btn = document.getElementById('enableNotifBtn');
+      const badge = document.getElementById('notifStatusBadge');
+      const deniedBanner = document.getElementById('deniedInstructionBanner');
+      document.getElementById('soundToggleCheckbox').checked = soundEnabled;
+
+      if (!('Notification' in window)) {
+        btn.textContent = '🔕 Không hỗ trợ';
+        btn.disabled = true;
+        if (badge) badge.textContent = 'Trình duyệt không hỗ trợ';
+        return;
+      }
+
+      const perm = Notification.permission;
+      if (perm === 'granted') {
+        btn.textContent = '🔔 Đã bật thông báo';
+        btn.style.borderColor = '#10b981';
+        btn.style.color = '#059669';
+        if (badge) { badge.textContent = '✅ Đã cấp quyền (Granted)'; badge.style.color = '#059669'; }
+        deniedBanner.classList.add('hidden');
+      } else if (perm === 'denied') {
+        btn.textContent = '🔕 Thông báo bị chặn';
+        btn.style.borderColor = '#ef4444';
+        btn.style.color = '#dc2626';
+        if (badge) { badge.textContent = '❌ Bị chặn (Denied)'; badge.style.color = '#dc2626'; }
+        deniedBanner.classList.remove('hidden');
+      } else {
+        btn.textContent = '🔔 Bật thông báo';
+        if (badge) { badge.textContent = '⏳ Chưa cấp quyền (Default)'; badge.style.color = '#d97706'; }
+        deniedBanner.classList.add('hidden');
+      }
+    }
+
+    function requestNotificationPermission(silentIfAlreadyGranted = false) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'denied') {
+        updateNotificationUI();
+        document.getElementById('deniedInstructionBanner').classList.remove('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        updateNotificationUI();
+        if (!silentIfAlreadyGranted) {
+          triggerDesktopNotification('🔔 Thông báo đang hoạt động', 'Bạn đã cấp quyền nhận thông báo Desktop.');
+        }
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        updateNotificationUI();
+        if (permission === 'granted') {
+          triggerDesktopNotification('🎉 Đã bật thông báo TaskFlow!', 'Bạn sẽ nhận pop-up nhắc việc và báo hết giờ Pomodoro.');
+        } else if (permission === 'denied') {
+          document.getElementById('deniedInstructionBanner').classList.remove('hidden');
+        }
+      });
+    }
+
+    function autoAskNotificationOnSchedule() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        requestNotificationPermission(true);
+      }
+    }
+
+    function triggerDesktopNotification(title, body) {
+      playGentleChime();
+      showToast(`${title} — ${body}`);
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        const notification = new Notification(title, { body, silent: true });
+        notification.onclick = function() { window.focus(); this.close(); };
+      } else if (Notification.permission === 'denied') {
+        document.getElementById('deniedInstructionBanner').classList.remove('hidden');
+      }
+    }
+
+    function testDesktopNotification() {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        triggerDesktopNotification('🧪 Test thông báo TaskFlow', 'Pop-up Desktop đã hiển thị thành công!');
+      } else {
+        requestNotificationPermission();
+      }
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      const todayStr = formatDateISO(now);
+      const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      let changed = false;
+      tasks.forEach(task => {
+        if (task.status !== 'done' && task.dueDate === todayStr && task.dueTime === currentTimeStr && !task.notified) {
+          triggerDesktopNotification('⏰ Tới giờ nhắc việc!', `[${task.workspace}] ${task.title}`);
+          task.notified = true;
+          changed = true;
+        }
+      });
+      if (changed) saveData();
+    }, 10000);
+
+    // ==========================================
+    // QUẢN LÝ CÔNG VIỆC & NHẬP NHANH THÔNG MINH
+    // ==========================================
+    function parseSmartInput(rawText) {
+      let title = rawText;
+      let priority = document.getElementById('taskPriority').value;
+      let dueDate = document.getElementById('taskDueDate').value;
+      let dueTime = document.getElementById('taskDueTime').value;
+      const tags = [];
+      const today = new Date();
+
+      if (/hôm nay/i.test(title)) {
+        dueDate = formatDateISO(today);
+        title = title.replace(/hôm nay/gi, '');
+      } else if (/ngày mai/i.test(title)) {
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dueDate = formatDateISO(tomorrow);
+        title = title.replace(/ngày mai/gi, '');
+      }
+
+      if (/!cao/i.test(title)) { priority = 'high'; title = title.replace(/!cao/gi, ''); }
+      else if (/!vừa/i.test(title)) { priority = 'medium'; title = title.replace(/!vừa/gi, ''); }
+      else if (/!thấp/i.test(title)) { priority = 'low'; title = title.replace(/!thấp/gi, ''); }
+
+      const timeMatch = title.match(/(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?:\s|$)/);
+      if (timeMatch) {
+        dueTime = `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+        title = title.replace(timeMatch[0], ' ');
+      }
+
+      const tagMatches = title.match(/(#[a-zA-Z0-9À-ỹ_]+|@[a-zA-Z0-9À-ỹ_]+)/g);
+      if (tagMatches) {
+        tagMatches.forEach(t => tags.push(t));
+        title = title.replace(/(#[a-zA-Z0-9À-ỹ_]+|@[a-zA-Z0-9À-ỹ_]+)/g, '');
+      }
+
+      return {
+        title: title.replace(/\s+/g, ' ').trim(),
+        priority,
+        dueDate,
+        dueTime,
+        tags
+      };
+    }
+
+    function addTask() {
+      const inputEl = document.getElementById('taskTitleInput');
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+
+      const parsed = parseSmartInput(raw);
+      if ((parsed.dueDate || parsed.dueTime) && 'Notification' in window && Notification.permission === 'default') {
+        requestNotificationPermission(true);
+      }
+
+      const newTask = {
+        id: Date.now(),
+        title: parsed.title || raw,
+        workspace: document.getElementById('taskWorkspace').value,
+        priority: parsed.priority,
+        repeat: document.getElementById('taskRepeat').value,
+        dueDate: parsed.dueDate,
+        dueTime: parsed.dueTime,
+        tags: parsed.tags,
+        status: 'todo',
+        notified: false,
+        createdAt: Date.now()
+      };
+
+      tasks.unshift(newTask);
+      saveData();
+      inputEl.value = '';
+      renderAll();
+      showToast(`✨ Đã thêm việc vào ${newTask.workspace}!`);
+    }
+
+    function changeTaskStatus(id, newStatus) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.status = newStatus;
+      saveData();
+      renderAll();
+    }
+
+    function toggleTaskDoneQuick(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.status = task.status === 'done' ? 'todo' : 'done';
+      saveData();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function getFilteredTasks() {
+      const todayStr = formatDateISO(new Date());
+      let filtered = [...tasks];
+      if (currentWorkspace) {
+        filtered = filtered.filter(t => t.workspace === currentWorkspace);
+      } else {
+        if (currentFilter === 'today') filtered = filtered.filter(t => t.dueDate === todayStr);
+        if (currentFilter === 'high') filtered = filtered.filter(t => t.priority === 'high');
+        if (currentFilter === 'completed') filtered = filtered.filter(t => t.status === 'done');
+      }
+
+      const sortBy = document.getElementById('sortSelect').value;
+      const prioWeight = { high: 3, medium: 2, low: 1 };
+      if (sortBy === 'priority') {
+        filtered.sort((a, b) => prioWeight[b.priority] - prioWeight[a.priority]);
+      } else if (sortBy === 'deadline') {
+        filtered.sort((a, b) => (a.dueDate || '9999-99-99').localeCompare(b.dueDate || '9999-99-99'));
+      }
+      return filtered;
+    }
+
+    function renderAll() {
+      const todayStr = formatDateISO(new Date());
+
+      document.getElementById('countAll').textContent = tasks.length;
+      document.getElementById('countToday').textContent = tasks.filter(t => t.dueDate === todayStr).length;
+      document.getElementById('countHigh').textContent = tasks.filter(t => t.priority === 'high' && t.status !== 'done').length;
+      document.getElementById('countCompleted').textContent = tasks.filter(t => t.status === 'done').length;
+
+      document.getElementById('countWsPersonal').textContent = tasks.filter(t => getWorkspaceClass(t.workspace) === 'ws-personal').length;
+      document.getElementById('countWsWork').textContent = tasks.filter(t => getWorkspaceClass(t.workspace) === 'ws-work').length;
+      document.getElementById('countWsStudy').textContent = tasks.filter(t => getWorkspaceClass(t.workspace) === 'ws-study').length;
+      document.getElementById('countWsTeam').textContent = tasks.filter(t => getWorkspaceClass(t.workspace) === 'ws-team').length;
+
+      const doneCount = tasks.filter(t => t.status === 'done').length;
+      const percent = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+      document.getElementById('progressBarFill').style.width = percent + '%';
+      document.getElementById('progressText').textContent = percent + '%';
+
+      const filtered = getFilteredTasks();
+
+      // Kanban
+      const todoEl = document.getElementById('todoList');
+      const doingEl = document.getElementById('doingList');
+      const doneEl = document.getElementById('doneList');
+      todoEl.innerHTML = '';
+      doingEl.innerHTML = '';
+      doneEl.innerHTML = '';
+
+      let cTodo = 0, cDoing = 0, cDone = 0;
+      filtered.forEach(task => {
+        const cardHtml = createTaskCardHTML(task);
+        if (task.status === 'todo') { todoEl.insertAdjacentHTML('beforeend', cardHtml); cTodo++; }
+        else if (task.status === 'doing') { doingEl.insertAdjacentHTML('beforeend', cardHtml); cDoing++; }
+        else { doneEl.insertAdjacentHTML('beforeend', cardHtml); cDone++; }
+      });
+
+      document.getElementById('todoColCount').textContent = cTodo;
+      document.getElementById('doingColCount').textContent = cDoing;
+      document.getElementById('doneColCount').textContent = cDone;
+
+      // List
+      const listEl = document.getElementById('listView');
+      listEl.innerHTML = filtered.length
+        ? filtered.map(t => createTaskCardHTML(t)).join('')
+        : '<p style="color:var(--text-muted); text-align:center; padding:24px;">Chưa có công việc nào trong mục này ✨</p>';
+
+      // Schedule Views
+      if (['agenda', 'week', 'month', 'timeline'].includes(currentView)) {
+        renderScheduleViews(filtered);
+      }
+    }
+
+    function createTaskCardHTML(task) {
+      const wsClass = getWorkspaceClass(task.workspace);
+      const prioLabel = task.priority === 'high' ? '🔴 Cao' : task.priority === 'medium' ? '🟡 Vừa' : '🟢 Thấp';
+      const tagsHtml = (task.tags || []).map(tag => `<span class="tag-pill">${escapeHTML(tag)}</span>`).join('');
+      const deadlineText = task.dueDate ? `📅 ${task.dueDate} ${task.dueTime || ''}` : '';
+
+      return `
+        <div class="task-card ${wsClass} ${task.status === 'done' ? 'completed' : ''}" draggable="true" data-task-id="${task.id}" ondragstart="handleTaskDragStart(event)" ondragend="handleTaskDragEnd(event)">
+          <div class="task-top">
+            <div class="task-title">${escapeHTML(task.title)}</div>
+            <span style="font-size:11px; font-weight:600; white-space:nowrap;">${prioLabel}</span>
+          </div>
+          <div class="task-tags">
+            <span class="tag-pill ws-pill ${wsClass}">${escapeHTML(task.workspace)}</span>
+            ${deadlineText ? `<span class="tag-pill" style="background:#fef3c7;color:#b45309;">${deadlineText}</span>` : ''}
+            ${tagsHtml}
+          </div>
+          <div class="task-actions">
+            <div class="action-btns">
+              ${task.status !== 'todo' ? `<button onclick="changeTaskStatus(${task.id}, 'todo')">📌 Cần làm</button>` : ''}
+              ${task.status !== 'doing' ? `<button onclick="changeTaskStatus(${task.id}, 'doing')">⏳ Làm</button>` : ''}
+              ${task.status !== 'done' ? `<button onclick="changeTaskStatus(${task.id}, 'done')">✅ Xong</button>` : ''}
+            </div>
+            <button onclick="deleteTask(${task.id})" style="background:none; color:#ef4444; padding:4px 8px;" title="Xóa">🗑</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    // ==========================================
+    // CÁC CHẾ ĐỘ XEM LỊCH TRÌNH (AGENDA / TUẦN / THÁNG / TIMELINE)
+    // ==========================================
+    function shiftScheduleDate(step) {
+      if (currentView === 'week') {
+        scheduleAnchorDate.setDate(scheduleAnchorDate.getDate() + step * 7);
+      } else if (currentView === 'month') {
+        scheduleAnchorDate.setMonth(scheduleAnchorDate.getMonth() + step);
+      } else {
+        scheduleAnchorDate.setDate(scheduleAnchorDate.getDate() + step);
+      }
+      renderScheduleViews(getFilteredTasks());
+    }
+
+    function resetScheduleDate() {
+      scheduleAnchorDate = new Date();
+      renderScheduleViews(getFilteredTasks());
+    }
+
+    function renderScheduleViews(filteredTasks) {
+      const titleEl = document.getElementById('scheduleRangeTitle');
+      const bodyEl = document.getElementById('scheduleBody');
+      const todayStr = formatDateISO(new Date());
+
+      // 1. CHẾ ĐỘ LỊCH TRÌNH (AGENDA THEO NGÀY)
+      if (currentView === 'agenda') {
+        titleEl.textContent = '🗓 Lịch Trình Theo Ngày';
+        const scheduled = filteredTasks
+          .filter(t => t.dueDate)
+          .sort((a, b) => `${a.dueDate} ${a.dueTime || '23:59'}`.localeCompare(`${b.dueDate} ${b.dueTime || '23:59'}`));
+        const unscheduled = filteredTasks.filter(t => !t.dueDate);
+
+        if (!scheduled.length && !unscheduled.length) {
+          bodyEl.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:24px;">Chưa có lịch trình nào. Hãy thêm ngày hạn chót cho công việc nhé ✨</p>';
+          return;
+        }
+
+        const groups = {};
+        scheduled.forEach(t => {
+          if (!groups[t.dueDate]) groups[t.dueDate] = [];
+          groups[t.dueDate].push(t);
+        });
+
+        let html = '';
+        Object.keys(groups).forEach(dateKey => {
+          const dObj = new Date(dateKey + 'T00:00:00');
+          const dayNames = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+          const label = dateKey === todayStr
+            ? `☀️ Hôm nay (${dateKey})`
+            : `📅 ${dayNames[dObj.getDay()]}, ${dateKey}`;
+
+          html += `<div class="agenda-group"><div class="agenda-date-header">${label}</div>`;
+          groups[dateKey].forEach(task => {
+            const wsClass = getWorkspaceClass(task.workspace);
+            html += `
+              <div class="agenda-item ${wsClass}" style="${task.status === 'done' ? 'opacity:0.6;' : ''}">
+                <div style="display:flex; align-items:center; gap:12px; flex:1;">
+                  <input type="checkbox" ${task.status === 'done' ? 'checked' : ''} onchange="toggleTaskDoneQuick(${task.id})" />
+                  <span class="agenda-time">⏰ ${task.dueTime || 'Cả ngày'}</span>
+                  <span style="font-weight:600; ${task.status === 'done' ? 'text-decoration:line-through;' : ''}">${escapeHTML(task.title)}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="tag-pill ws-pill ${wsClass}">${escapeHTML(task.workspace)}</span>
+                  <button onclick="deleteTask(${task.id})" style="background:none; color:#ef4444; padding:4px 8px;">🗑</button>
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        });
+
+        if (unscheduled.length) {
+          html += `<div class="agenda-group"><div class="agenda-date-header" style="background:rgba(148,163,184,0.16); color:var(--text-muted);">📌 Chưa xếp lịch cụ thể (${unscheduled.length})</div>`;
+          unscheduled.forEach(task => {
+            const wsClass = getWorkspaceClass(task.workspace);
+            html += `
+              <div class="agenda-item ${wsClass}">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <input type="checkbox" ${task.status === 'done' ? 'checked' : ''} onchange="toggleTaskDoneQuick(${task.id})" />
+                  <span style="font-weight:600;">${escapeHTML(task.title)}</span>
+                </div>
+                <span class="tag-pill ws-pill ${wsClass}">${escapeHTML(task.workspace)}</span>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+        bodyEl.innerHTML = html;
+      }
+
+      // 2. CHẾ ĐỘ LỊCH TUẦN (7 NGÀY T2 -> CN)
+      else if (currentView === 'week') {
+        const curr = new Date(scheduleAnchorDate);
+        const day = curr.getDay();
+        const diffToMonday = day === 0 ? -6 : 1 - day;
+        const monday = new Date(curr);
+        monday.setDate(curr.getDate() + diffToMonday);
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+
+        titleEl.textContent = `📆 Tuần ${formatDateISO(monday).slice(5)} → ${formatDateISO(sunday).slice(5)}`;
+        const dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+        let gridHtml = '<div class="week-grid">';
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday);
+          d.setDate(monday.getDate() + i);
+          const iso = formatDateISO(d);
+          const dayTasks = filteredTasks
+            .filter(t => t.dueDate === iso)
+            .sort((a, b) => (a.dueTime || '23:59').localeCompare(b.dueTime || '23:59'));
+
+          gridHtml += `
+            <div class="week-day-col ${iso === todayStr ? 'is-today' : ''}">
+              <div class="week-day-head">
+                <div class="day-name">${dayLabels[i]}</div>
+                <div class="day-num">${d.getDate()}/${d.getMonth() + 1}</div>
+              </div>
+              ${dayTasks.map(t => {
+                const wsClass = getWorkspaceClass(t.workspace);
+                return `
+                  <div class="mini-event-card ${wsClass} ${t.status === 'done' ? 'completed' : ''}" onclick="toggleTaskDoneQuick(${t.id})" title="Nhấn để đánh dấu hoàn thành">
+                    ${t.dueTime ? `<div style="font-size:10.5px; opacity:0.8;">⏰ ${t.dueTime}</div>` : ''}
+                    <div>${escapeHTML(t.title)}</div>
+                  </div>
+                `;
+              }).join('') || '<div style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-top:20px; opacity:0.6;">Trống</div>'}
+            </div>
+          `;
+        }
+        gridHtml += '</div>';
+        bodyEl.innerHTML = gridHtml;
+      }
+
+      // 3. CHẾ ĐỘ LỊCH THÁNG (MONTHLY GRID)
+      else if (currentView === 'month') {
+        const year = scheduleAnchorDate.getFullYear();
+        const month = scheduleAnchorDate.getMonth();
+        titleEl.textContent = `📅 Tháng ${month + 1} / ${year}`;
+
+        const firstDay = new Date(year, month, 1);
+        const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+        const gridStart = new Date(year, month, 1 - startOffset);
+
+        const headers = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
+        let html = '<div class="month-grid">';
+        headers.forEach(h => html += `<div class="month-weekday">${h}</div>`);
+
+        for (let i = 0; i < 42; i++) {
+          const cellDate = new Date(gridStart);
+          cellDate.setDate(gridStart.getDate() + i);
+          const iso = formatDateISO(cellDate);
+          const isOther = cellDate.getMonth() !== month;
+          const cellTasks = filteredTasks.filter(t => t.dueDate === iso);
+
+          html += `
+            <div class="month-cell ${isOther ? 'other-month' : ''} ${iso === todayStr ? 'is-today' : ''}">
+              <div class="month-date-num">
+                <span>${cellDate.getDate()}</span>
+                ${cellTasks.length ? `<span class="badge" style="font-size:10px; padding:1px 6px;">${cellTasks.length}</span>` : ''}
+              </div>
+              ${cellTasks.slice(0, 3).map(t => {
+                const wsClass = getWorkspaceClass(t.workspace);
+                return `<div class="month-pill ${wsClass}" title="${escapeHTML(t.title)}">${t.dueTime ? t.dueTime + ' ' : ''}${escapeHTML(t.title)}</div>`;
+              }).join('')}
+              ${cellTasks.length > 3 ? `<div style="font-size:10.5px; color:var(--text-muted); padding-left:4px;">+${cellTasks.length - 3} việc nữa...</div>` : ''}
+            </div>
+          `;
+        }
+        html += '</div>';
+        bodyEl.innerHTML = html;
+      }
+
+      // 4. CHẾ ĐỘ TIMELINE TRONG NGÀY (06:00 -> 23:00)
+      else if (currentView === 'timeline') {
+        const targetIso = formatDateISO(scheduleAnchorDate);
+        titleEl.textContent = targetIso === todayStr
+          ? `⏰ Timeline Hôm nay (${targetIso})`
+          : `⏰ Timeline Ngày ${targetIso}`;
+
+        const dayTasks = filteredTasks.filter(t => t.dueDate === targetIso);
+        const unTimed = dayTasks.filter(t => !t.dueTime);
+
+        let html = '';
+        if (unTimed.length) {
+          html += `<div style="margin-bottom:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">📌 Cả ngày:</span>
+            ${unTimed.map(t => {
+              const wsClass = getWorkspaceClass(t.workspace);
+              return `<span class="tag-pill ws-pill ${wsClass}" style="cursor:pointer;" onclick="toggleTaskDoneQuick(${t.id})">${escapeHTML(t.title)}</span>`;
+            }).join('')}
+          </div>`;
+        }
+
+        html += '<div class="timeline-container">';
+        for (let h = 6; h <= 23; h++) {
+          const hourPrefix = String(h).padStart(2, '0');
+          const slotTasks = dayTasks.filter(t => t.dueTime && t.dueTime.startsWith(hourPrefix + ':'));
+
+          html += `
+            <div class="timeline-slot">
+              <div class="timeline-hour">${hourPrefix}:00</div>
+              <div class="timeline-track">
+                ${slotTasks.map(t => {
+                  const wsClass = getWorkspaceClass(t.workspace);
+                  return `
+                    <div class="mini-event-card ${wsClass} ${t.status === 'done' ? 'completed' : ''}" style="flex:1; min-width:200px;" onclick="toggleTaskDoneQuick(${t.id})">
+                      ⏰ <b>${t.dueTime}</b> · ${escapeHTML(t.title)} <span style="opacity:0.75;">(${escapeHTML(t.workspace)})</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+        html += '</div>';
+        bodyEl.innerHTML = html;
+      }
+    }
+
+    // ==========================================
+    // KÉO THẢ KANBAN (DRAG & DROP)
+    // ==========================================
+    let draggedTaskId = null;
+    function handleTaskDragStart(event) {
+      draggedTaskId = Number(event.currentTarget.dataset.taskId);
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', String(draggedTaskId));
+      event.currentTarget.classList.add('dragging');
+    }
+    function handleTaskDragEnd(event) {
+      event.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.kanban-col').forEach(col => col.classList.remove('drag-over'));
+    }
+    document.querySelectorAll('.kanban-col').forEach(col => {
+      col.addEventListener('dragover', event => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        col.classList.add('drag-over');
+      });
+      col.addEventListener('dragleave', event => {
+        if (!col.contains(event.relatedTarget)) col.classList.remove('drag-over');
+      });
+      col.addEventListener('drop', event => {
+        event.preventDefault();
+        col.classList.remove('drag-over');
+        const id = draggedTaskId || Number(event.dataTransfer.getData('text/plain'));
+        const target = col.querySelector('[id$="List"]');
+        const newStatus = target?.id === 'todoList' ? 'todo' : target?.id === 'doingList' ? 'doing' : 'done';
+        if (id && newStatus) {
+          changeTaskStatus(id, newStatus);
+          showToast('✨ Đã chuyển công việc sang cột mới!');
+        }
+        draggedTaskId = null;
+      });
+    });
+
+    // ==========================================
+    // CHỦ ĐỀ GIAO DIỆN
+    // ==========================================
+    function applyTheme(theme, persist = true) {
+      const allowed = ['blue', 'matcha', 'sakura', 'lavender', 'midnight', 'warmdark'];
+      if (!allowed.includes(theme)) theme = 'blue';
+      document.body.dataset.theme = theme;
+      const selector = document.getElementById('themeSelect');
+      if (selector) selector.value = theme;
+      if (persist) localStorage.setItem('taskflow_theme', theme);
+    }
+
+    // ==========================================
+    // ĐIỀU HƯỚNG & TAB
+    // ==========================================
+    document.querySelectorAll('#filterNav .nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        item.classList.add('active');
+        currentFilter = item.dataset.filter;
+        currentWorkspace = null;
+        document.getElementById('pageHeading').textContent = item.querySelector('span').textContent;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#workspaceNav .nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        item.classList.add('active');
+        currentWorkspace = item.dataset.workspace;
+        document.getElementById('pageHeading').textContent = currentWorkspace;
+        // Đồng bộ luôn dropdown thêm task theo không gian đang chọn
+        document.getElementById('taskWorkspace').value = currentWorkspace;
+        renderAll();
+      });
+    });
+
+    function switchView(viewName, btn) {
+      currentView = viewName;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const isSchedule = ['agenda', 'week', 'month', 'timeline'].includes(viewName);
+      document.getElementById('kanbanView').classList.toggle('hidden', viewName !== 'kanban');
+      document.getElementById('listView').classList.toggle('hidden', viewName !== 'list');
+      document.getElementById('scheduleView').classList.toggle('hidden', !isSchedule);
+      document.getElementById('habitView').classList.toggle('hidden', viewName !== 'habits' && isSchedule);
+
+      if (viewName === 'habits') {
+        document.getElementById('habitView').scrollIntoView({ behavior: 'smooth' });
+      }
+      renderAll();
+    }
+
+    // ==========================================
+    // POMODORO TIMER
+    // ==========================================
+    let pomoSeconds = 25 * 60;
+    let pomoInterval = null;
+
+    function updatePomoDisplay() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      document.getElementById('pomoDisplay').textContent = `${m}:${s}`;
+    }
+
+    function togglePomodoro() {
+      const btn = document.getElementById('pomoStartBtn');
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        btn.textContent = '▶ Tiếp tục';
+      } else {
+        if ('Notification' in window && Notification.permission === 'default') {
+          requestNotificationPermission(true);
+        }
+        btn.textContent = '⏸ Tạm dừng';
+        pomoInterval = setInterval(() => {
+          if (pomoSeconds > 0) {
+            pomoSeconds--;
+            updatePomoDisplay();
+          } else {
+            finishPomodoroEarly(true);
+          }
+        }, 1000);
+      }
+    }
+
+    function getTodayKey() {
+      return formatDateISO(new Date());
+    }
+
+    function renderPomodoroStats() {
+      const today = pomoStats[getTodayKey()] || { sessions: 0, minutes: 0 };
+      const el = document.getElementById('pomoStats');
+      if (el) el.textContent = `🍅 Hôm nay: ${today.sessions} phiên · ${today.minutes} phút`;
+    }
+
+    function recordPomodoroSession() {
+      const key = getTodayKey();
+      if (!pomoStats[key]) pomoStats[key] = { sessions: 0, minutes: 0 };
+      pomoStats[key].sessions += 1;
+      pomoStats[key].minutes += 25;
+      saveData();
+      renderPomodoroStats();
+      showToast(`🍅 Đã tích lũy ${pomoStats[key].sessions} phiên Pomodoro hôm nay!`);
+    }
+
+    function finishPomodoroEarly(completed = false) {
+      clearInterval(pomoInterval);
+      pomoInterval = null;
+      pomoSeconds = 25 * 60;
+      updatePomoDisplay();
+      document.getElementById('pomoStartBtn').textContent = '▶ Bắt đầu';
+      if (completed) recordPomodoroSession();
+      triggerDesktopNotification(
+        completed ? '⏱ Hết giờ Pomodoro & Hoàn thành phiên học!' : '⏱ Đã kết thúc phiên Pomodoro',
+        completed ? 'Chúc mừng bạn đã hoàn thành phiên tập trung!' : 'Phiên tập trung đã được kết thúc.'
+      );
+    }
+
+    function resetPomodoro() {
+      clearInterval(pomoInterval);
+      pomoInterval = null;
+      pomoSeconds = 25 * 60;
+      updatePomoDisplay();
+      document.getElementById('pomoStartBtn').textContent = '▶ Bắt đầu';
+    }
+
+    // ==========================================
+    // THEO DÕI THÓI QUEN (HABIT TRACKER)
+    // ==========================================
+    function addHabit() {
+      const input = document.getElementById('habitNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      habits.push({
+        id: Date.now(),
+        name,
+        days: [false, false, false, false, false, false, false]
+      });
+      input.value = '';
+      saveData();
+      renderHabits();
+    }
+
+    function toggleHabitDay(habitId, dayIdx) {
+      const h = habits.find(item => item.id === habitId);
+      if (h) {
+        h.days[dayIdx] = !h.days[dayIdx];
+        saveData();
+      }
+    }
+
+    function deleteHabit(habitId) {
+      habits = habits.filter(h => h.id !== habitId);
+      saveData();
+      renderHabits();
+    }
+
+    function renderHabits() {
+      const tbody = document.getElementById('habitTableBody');
+      tbody.innerHTML = habits.map(h => `
+        <tr>
+          <td>${escapeHTML(h.name)}</td>
+          ${h.days.map((checked, idx) => `
+            <td><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleHabitDay(${h.id}, ${idx})" /></td>
+          `).join('')}
+          <td><button onclick="deleteHabit(${h.id})" style="background:none; color:#ef4444; padding:4px 8px;">Xóa</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // Khởi chạy ban đầu
+    applyTheme(localStorage.getItem('taskflow_theme') || 'blue', false);
+    updateNotificationUI();
+    renderAll();
+    renderHabits();
+    renderPomodoroStats();
+  </script>
+</body>
+</html>
